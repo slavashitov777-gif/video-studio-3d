@@ -1,0 +1,12 @@
+.git
+.gitignore
+.DS_Store
+node_modules
+.npm
+.cache
+*.log
+*.zip
+VideoStudio3/
+README.txt
+start.bat
+start.command

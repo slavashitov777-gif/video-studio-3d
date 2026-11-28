@@ -1,0 +1,7 @@
+.DS_Store
+*.zip
+VideoStudio3/
+node_modules/
+.npm/
+.cache/
+*.log
