@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Видео Студия 3.0 — Инструкция</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --surface: rgba(20, 22, 29, 0.88);
+      --surface-2: #1c1f29;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --ok: #10b981;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.08);
+      --danger-border: rgba(239, 68, 68, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Полупрозрачный фон с элементами интерфейса студии */
+    .studio-bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.075;
+    }
+    .bg-radar {
+      position: absolute;
+      left: 3%;
+      bottom: 10%;
+      width: 240px;
+      height: 240px;
+    }
+    .bg-gizmo {
+      position: absolute;
+      right: 5%;
+      top: 14%;
+      width: 280px;
+      height: 280px;
+    }
+    .bg-sliders {
+      position: absolute;
+      right: 3%;
+      bottom: 14%;
+      width: 210px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 12, 16, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+    .slide-counter {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slides-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      z-index: 2;
+    }
+    .slides-wrap::-webkit-scrollbar { display: none; }
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      padding: 28px 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    .seq-card {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .seq-card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .slide-inner {
+      position: relative;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      z-index: 2;
+    }
+
+    /* Простые белые стрелки по бокам */
+    .side-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 15;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(11, 12, 16, 0.45);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.18s, opacity 0.18s;
+    }
+    .side-arrow:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .side-arrow:disabled {
+      opacity: 0.2;
+      cursor: default;
+    }
+    .side-arrow.left { left: 18px; }
+    .side-arrow.right { right: 18px; }
+
+    .tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-glow);
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(32px, 4.5vw, 54px);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+    h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+    p.lead {
+      font-size: clamp(15.5px, 1.6vw, 19px);
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 720px;
+      margin-bottom: 22px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      backdrop-filter: blur(10px);
+    }
+    .card.danger-card {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.08);
+    }
+    .card h3 {
+      font-size: 16.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .card ul { padding-left: 18px; margin-top: 6px; }
+    .card li + li { margin-top: 4px; }
+
+    /* Галерея скринов студии */
+    .shot-frame {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+    }
+    .shot-tabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .shot-tab {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .shot-tab.on, .shot-tab:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .badge-ok { color: var(--ok); font-weight: 600; }
+    .badge-danger { color: var(--danger); font-weight: 600; }
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* Слайд 2: Часики-таймер */
+    .slide2-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .clock-widget {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+    }
+    .clock-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 18px;
+      color: #60a5fa;
+    }
+    .clock-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Слайд 3: Медленные 3D объекты на фоне */
+    .slide-bg-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .float-3d {
+      position: absolute;
+      opacity: 0.14;
+      animation: float3d 18s ease-in-out infinite alternate;
+    }
+    .float-3d.b { animation-duration: 24s; animation-direction: alternate-reverse; }
+    .float-3d.c { animation-duration: 21s; }
+    @keyframes float3d {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(26px, -22px) rotate(35deg); }
+    }
+
+    /* Слайд 4: Ряд из 13 приборов с увеличением при наведении */
+    .fixtures-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .fixture-tile {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      z-index: 1;
+    }
+    .fixture-tile:hover, .fixture-tile.active {
+      transform: scale(1.22);
+      border-color: var(--accent);
+      background: #1a2234;
+      box-shadow: 0 12px 30px rgba(59, 130, 246, 0.28);
+      z-index: 5;
+    }
+    .fixture-tile svg {
+      width: 28px;
+      height: 28px;
+      color: #e5e7eb;
+    }
+    .fixture-tile:hover svg, .fixture-tile.active svg { color: #60a5fa; }
+    .fixture-caption {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.2;
+      opacity: 0.85;
+    }
+    .fixture-tile:hover .fixture-caption, .fixture-tile.active .fixture-caption {
+      color: #fff;
+      opacity: 1;
+    }
+    .fixture-info-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+
+    /* Слайд 5: Интерактивная анимация движения камеры + ползунок */
+    .cam-demo-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .cam-stage-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .cam-topview, .cam-preview-sim {
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      height: 210px;
+    }
+    .sim-label {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(11,12,16,0.75);
+      padding: 3px 8px;
+      border-radius: 6px;
+      z-index: 3;
+    }
+    .cam-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cam-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Слайд 6: Шестерёнки и цифровые линии со светом */
+    .gear-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinSlow 22s linear infinite;
+    }
+    .gear-spin.rev { animation-direction: reverse; animation-duration: 16s; }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .pulse-line {
+      stroke-dasharray: 18 140;
+      animation: pulseMove 4.5s linear infinite;
+    }
+    .pulse-line.d2 { animation-delay: -1.8s; animation-duration: 5.5s; }
+    .pulse-line.d3 { animation-delay: -3.1s; animation-duration: 6s; }
+    @keyframes pulseMove {
+      from { stroke-dashoffset: 158; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Слайд 8: Лупа и пиксели на фоне */
+    .pixel-bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+    .loupe-mover {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      animation: loupeRoam 14s ease-in-out infinite alternate;
+      opacity: 0.45;
+    }
+    @keyframes loupeRoam {
+      0% { left: 10%; top: 18%; transform: rotate(-6deg); }
+      50% { left: 56%; top: 45%; transform: rotate(5deg); }
+      100% { left: 72%; top: 15%; transform: rotate(-3deg); }
+    }
+
+    /* Слайд 9: Летящие сердечки */
+    .hearts-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .heart-float {
+      position: absolute;
+      bottom: -60px;
+      opacity: 0;
+      animation: heartRise 9s linear infinite;
+    }
+    @keyframes heartRise {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.28; }
+      80% { opacity: 0.22; }
+      100% { transform: translateY(-105vh) translateX(24px) scale(1.15); opacity: 0; }
+    }
+
+    /* Нижняя панель: кнопки переключения рядом с точками по центру */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 12, 16, 0.92);
+      z-index: 10;
+    }
+    .controls-spacer { width: 140px; }
+    .center-pager {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #262b38; border-color: rgba(255,255,255,0.22); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); }
+    .btn.primary:hover:not(:disabled) { background: #2563eb; }
+    .btn:disabled { opacity: 0.35; cursor: default; }
+    .dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      cursor: pointer;
+      transition: width 0.2s, background 0.2s;
+    }
+    .dot.active {
+      width: 24px;
+      background: var(--accent);
+    }
+    .progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    @media (max-width: 860px) {
+      .slide { padding: 20px 16px; justify-content: flex-start; }
+      .grid-2, .grid-3, .cam-stage-grid { grid-template-columns: 1fr; }
+      .side-arrow { display: none; }
+      .controls-spacer { display: none; }
+      .controls { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+<div class="deck">
+  <!-- Полупрозрачный декор из интерфейса студии на фоне -->
+  <div class="studio-bg-decor" aria-hidden="true">
+    <svg class="bg-radar" viewBox="0 0 200 200" fill="none" stroke="#fff">
+      <circle cx="100" cy="100" r="88" stroke-width="1"/>
+      <circle cx="100" cy="100" r="58" stroke-width="1"/>
+      <circle cx="100" cy="100" r="28" stroke-width="1"/>
+      <line x1="100" y1="6" x2="100" y2="194" stroke-width="0.7"/>
+      <line x1="6" y1="100" x2="194" y2="100" stroke-width="0.7"/>
+      <polygon points="100,152 65,92 135,92" fill="#3b82f6" fill-opacity="0.35" stroke="none"/>
+      <circle cx="100" cy="152" r="7" fill="#3b82f6" stroke="none"/>
+    </svg>
+    <svg class="bg-gizmo" viewBox="0 0 220 220" fill="none">
+      <ellipse cx="110" cy="110" rx="90" ry="34" stroke="#22c55e" stroke-width="2.5"/>
+      <ellipse cx="110" cy="110" rx="34" ry="90" stroke="#ef4444" stroke-width="2.5"/>
+      <circle cx="110" cy="110" r="90" stroke="#3b82f6" stroke-width="2.5"/>
+    </svg>
+    <svg class="bg-sliders" viewBox="0 0 220 90" fill="none">
+      <rect x="10" y="18" width="200" height="6" rx="3" fill="#fff"/>
+      <rect x="10" y="18" width="128" height="6" rx="3" fill="#3b82f6"/>
+      <circle cx="138" cy="21" r="8" fill="#fff"/>
+      <rect x="10" y="58" width="200" height="6" rx="3" fill="#fff"/>
+      <rect x="10" y="58" width="84" height="6" rx="3" fill="#3b82f6"/>
+      <circle cx="94" cy="61" r="8" fill="#fff"/>
+    </svg>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+        </svg>
+      </div>
+      <span>Видео Студия 3.0 · Инструкция</span>
+    </div>
+    <div class="slide-counter" id="counter">1 / 9</div>
+  </header>
+
+  <!-- Простые белые стрелки по бокам -->
+  <button class="side-arrow left" id="sidePrev" type="button" aria-label="Предыдущий слайд">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+  </button>
+  <button class="side-arrow right" id="sideNext" type="button" aria-label="Следующий слайд">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+  </button>
+
+  <main class="slides-wrap" id="slidesWrap">
+    <!-- Слайд 1: Титульный со свежими скриншотами студии -->
+    <section class="slide active">
+      <div class="slide-inner grid-2" style="align-items:center;">
+        <div>
+          <span class="tag">Гайд по работе в студии</span>
+          <h1>Видео Студия 3.0</h1>
+          <p class="lead">
+            Интерактивная 3D-студия в браузере для создания схем света, раскадровки, аниматика для помощи в предпродакшене видеопроизводства.
+          </p>
+        </div>
+        <div>
+          <div class="shot-frame">
+            <img id="heroShot" src="./assets/pres_default.png" alt="Интерфейс Видео Студии 3.0">
+          </div>
+          <div class="shot-tabs" id="shotTabs">
+            <button class="shot-tab on" type="button" data-src="./assets/pres_default.png">Портрет · Схема по умолчанию</button>
+            <button class="shot-tab" type="button" data-src="./assets/pres_neon.png">Неон · Крупный план</button>
+            <button class="shot-tab" type="button" data-src="./assets/pres_camview.png">Вид из камеры · 3/4 слева</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 2: 13 приборов и модификаторов в ряд с увеличением и подписью при наведении -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="tag">Освещение</span>
+        <h2>13 типов приборов и модификаторов</h2>
+
+        <div class="fixtures-row" id="fixturesRow"></div>
+        <div class="fixture-info-bar" id="fixtureInfo">
+          <span>Наведите курсор на любой прибор или модификатор выше, чтобы увеличить его и посмотреть описание.</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>RGB-свет, температура и мощность</h3>
+            <p>В студии есть <b>режим работы с RGB-светом</b> (выбор любого цвета), плавная настройка цветовой температуры <b>2700–7500 K</b>, 6 цветных фильтров и мощность <b>0–300%</b>.</p>
+          </div>
+          <div class="card">
+            <h3>Наведение и пассивные модификаторы</h3>
+            <p>Режим <b>«Целиться в объект»</b> держит луч на модели при перемещении; «Пена» отражает свет, а «Флаг» создаёт глубокую тень (negative fill).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 3: Движение камеры — живая анимация + интерактивный ползунок крупности -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="tag">Камера и движение</span>
+        <h2>Движение камеры</h2>
+
+        <div class="grid-2" style="align-items:stretch;">
+          <div style="display:flex;flex-direction:column;gap:14px;height:100%;">
+            <div class="shot-frame" style="flex:1;display:flex;">
+              <img src="./assets/pres_camview.png" alt="Вид из камеры в Видео Студии 3.0" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <div class="card">
+              <h3>20 пресетов движения</h3>
+              <p>Долли-наезд/отъезд, Дуга, Облёт 360°, Кран, Пьедестал, Трек, Панорама, Долли-зум (эффект Вертиго ±) и Голландский угол с таймлайном.</p>
+            </div>
+          </div>
+
+          <div class="cam-demo-box" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;">
+            <div class="cam-stage-grid" style="flex:1;align-items:stretch;">
+              <!-- Схема движения камеры к человеку -->
+              <div class="cam-topview" style="height:auto;min-height:220px;">
+                <span class="sim-label">Схема: камера → человек</span>
+                <svg viewBox="0 0 260 200" width="100%" height="100%">
+                  <line x1="130" y1="45" x2="130" y2="178" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4 4"/>
+                  <!-- Человек -->
+                  <circle cx="130" cy="48" r="12" fill="#eab308" fill-opacity="0.22" stroke="#eab308" stroke-width="1.6"/>
+                  <circle cx="130" cy="48" r="4" fill="#eab308"/>
+                  <text x="130" y="30" text-anchor="middle" fill="#9ca3af" font-size="10">Модель</text>
+                  <!-- Конус обзора и камера (двигаются от ползунка/анимации) -->
+                  <polygon id="simFov" points="130,150 96,55 164,55" fill="#3b82f6" fill-opacity="0.18"/>
+                  <g id="simCamIcon" transform="translate(130, 150)">
+                    <rect x="-12" y="-8" width="24" height="16" rx="4" fill="#3b82f6" stroke="#fff" stroke-width="1.5"/>
+                    <polygon points="-5,-8 5,-8 8,-14 -8,-14" fill="#60a5fa"/>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Живое превью крупности кадра -->
+              <div class="cam-preview-sim" style="height:auto;min-height:220px;">
+                <span class="sim-label" id="simFramingLabel">Портрет · 2.8 м</span>
+                <svg viewBox="0 0 240 160" width="100%" height="100%">
+                  <rect x="0" y="0" width="240" height="160" fill="#12141b"/>
+                  <g id="simSubjectGroup" transform="translate(120, 96) scale(1)">
+                    <!-- Голова и торс -->
+                    <circle cx="0" cy="-34" r="14" fill="#d1d5db"/>
+                    <path d="M-22,12 C-22,-10 22,-10 22,12 L26,64 L-26,64 Z" fill="#9ca3af"/>
+                  </g>
+                  <!-- Рамка кадрирования -->
+                  <rect x="10" y="10" width="220" height="140" fill="none" stroke="rgba(255,255,255,0.18)" stroke-dasharray="5 4"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="cam-slider-row">
+              <span style="font-size:12.5px;color:var(--muted);">Дальше</span>
+              <input id="camDemoRange" type="range" min="0" max="100" value="55">
+              <span style="font-size:12.5px;color:var(--muted);">Ближе</span>
+              <button class="btn" id="camDemoAuto" type="button" style="padding:5px 10px;font-size:12px;">Авто</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 4: Быстрый старт + графичные часики с обратным отсчётом 3x -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide2-head">
+          <div>
+            <span class="tag">Быстрый старт</span>
+            <h2 style="margin-bottom:0;">Как собрать световую схему за 1 минуту</h2>
+          </div>
+          <div class="clock-widget" title="Таймер (ускорен 3×) — по окончании слайд перелистывается автоматически">
+            <svg viewBox="0 0 48 48" width="46" height="46">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3.5"/>
+              <circle id="clockArc" cx="24" cy="24" r="20" fill="none" stroke="#3b82f6" stroke-width="3.5"
+                stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="0"
+                transform="rotate(-90 24 24)"/>
+              <line id="clockHand" x1="24" y1="24" x2="24" y2="10" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="2.5" fill="#60a5fa"/>
+            </svg>
+            <div>
+              <div class="clock-time" id="clockText">01:00</div>
+              <div class="clock-sub">Автопереход (3×)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" id="seqCardsWrap">
+          <div class="card seq-card">
+            <h3><span class="step-num">1</span> Выберите объект съёмки</h3>
+            <p>В блоке <b>«Объекты»</b> выберите модель или загрузите свою 3D-модель <span class="kbd">.glb</span> / <span class="kbd">.gltf</span> / <span class="kbd">.fbx</span>.</p>
+          </div>
+          <div class="card seq-card">
+            <h3><span class="step-num">2</span> Настройте камеру и ракурс</h3>
+            <p>В блоке <b>«Камера»</b> задайте крупность, фокусное расстояние (мм), диафрагму (f-stop) и проверяйте кадр в окне <b>«Вид из камеры»</b>.</p>
+          </div>
+          <div class="card seq-card">
+            <h3><span class="step-num">3</span> Поставьте или выберите свет</h3>
+            <p>Выберите готовую схему (Рембрандт, Бабочка, Сплит, Неон) или добавьте приборы в блоке <b>«Добавить свет»</b> / правым кликом по полу.</p>
+          </div>
+          <div class="card seq-card">
+            <h3><span class="step-num">4</span> Просчитайте кадр и сохраните</h3>
+            <p>Нажмите <b>«✨ Просчитать кадр»</b> для точных теней и бликов, затем <b>«Скачать кадр»</b> или сохраните проект в один файл.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 5: 3D-сцена + медленно двигающиеся классические 3D-объекты на фоне -->
+    <!-- Слайд 5: 3D-сцена + медленно двигающиеся классические 3D-объекты на фоне -->
+    <section class="slide">
+      <div class="slide-bg-layer" aria-hidden="true">
+        <!-- Куб -->
+        <svg class="float-3d" style="left:6%;top:16%;width:120px;" viewBox="0 0 100 100" fill="none" stroke="#60a5fa" stroke-width="1.4">
+          <polygon points="50,10 86,30 86,70 50,90 14,70 14,30"/>
+          <polyline points="14,30 50,50 86,30"/><line x1="50" y1="50" x2="50" y2="90"/>
+        </svg>
+        <!-- Сфера -->
+        <svg class="float-3d b" style="right:8%;top:18%;width:130px;" viewBox="0 0 100 100" fill="none" stroke="#e5e7eb" stroke-width="1.2">
+          <circle cx="50" cy="50" r="38"/>
+          <ellipse cx="50" cy="50" rx="38" ry="14"/>
+          <ellipse cx="50" cy="50" rx="16" ry="38"/>
+        </svg>
+        <!-- Пирамида / октаэдр -->
+        <svg class="float-3d c" style="left:42%;bottom:8%;width:110px;" viewBox="0 0 100 100" fill="none" stroke="#60a5fa" stroke-width="1.3">
+          <polygon points="50,8 88,52 50,92 12,52"/>
+          <polyline points="12,52 50,62 88,52"/>
+          <line x1="50" y1="8" x2="50" y2="92"/>
+        </svg>
+      </div>
+
+      <div class="slide-inner">
+        <span class="tag">Управление</span>
+        <h2>3D-сцена, сферическое гизмо и 2D-схема</h2>
+        <div class="grid-2" style="grid-template-columns:1.35fr 1fr; align-items:center;">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card">
+              <h3>Камера редактора</h3>
+              <p><b>ЛКМ:</b> вращение · <b>Колёсико:</b> зум · <b>ПКМ:</b> сдвиг · <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="kbd">Q</span><span class="kbd">E</span></p>
+            </div>
+            <div class="card">
+              <h3>Перемещение и поворот</h3>
+              <p>Клик по прибору/камере открывает <b>стрелки</b> и <b>3 цветных кольца (сферу)</b>. <span class="kbd">⌘D</span> — копия, <span class="kbd">Del</span> — удалить.</p>
+            </div>
+            <div class="card">
+              <h3>2D-радар «Схема»</h3>
+              <p>Вид сверху в метрах: перетаскивайте приборы и камеру прямо на схеме.</p>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; cursor:grab; user-select:none;" id="sphereBox">
+            <canvas id="sphereCanvas" width="320" height="270" style="max-width:100%; height:auto; touch-action:none;"></canvas>
+            <div style="font-size:12px; color:var(--muted); margin-top:6px;">Потяните мышкой или пальцем, чтобы покрутить 3D-сферу</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 6: Под капотом + шестерёнки и цифровые линии со светом -->
+    <section class="slide">
+      <div class="slide-bg-layer" aria-hidden="true">
+        <svg viewBox="0 0 1200 700" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+          <!-- Цифровые дорожки -->
+          <path d="M0 160 H320 L400 240 H1200" fill="none" stroke="rgba(59,130,246,0.12)" stroke-width="2"/>
+          <path d="M0 160 H320 L400 240 H1200" fill="none" stroke="#60a5fa" stroke-width="2.5" class="pulse-line"/>
+
+          <path d="M1200 520 H820 L740 440 H0" fill="none" stroke="rgba(59,130,246,0.12)" stroke-width="2"/>
+          <path d="M1200 520 H820 L740 440 H0" fill="none" stroke="#38bdf8" stroke-width="2.5" class="pulse-line d2"/>
+
+          <path d="M180 0 V280 L280 380 V700" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+          <path d="M180 0 V280 L280 380 V700" fill="none" stroke="#93c5fd" stroke-width="2" class="pulse-line d3"/>
+
+          <!-- Шестерёнка 1 -->
+          <g class="gear-spin" transform="translate(1030, 145)" opacity="0.14" stroke="#fff" stroke-width="3" fill="none">
+            <circle cx="0" cy="0" r="42"/>
+            <circle cx="0" cy="0" r="16"/>
+            <path d="M-8,-54 H8 L10,-42 H-10 Z M-8,54 H8 L10,42 H-10 Z M-54,-8 V8 L-42,10 V-10 Z M54,-8 V8 L42,10 V-10 Z"/>
+            <path transform="rotate(45)" d="M-8,-54 H8 L10,-42 H-10 Z M-8,54 H8 L10,42 H-10 Z M-54,-8 V8 L-42,10 V-10 Z M54,-8 V8 L42,10 V-10 Z"/>
+          </g>
+          <!-- Шестерёнка 2 -->
+          <g class="gear-spin rev" transform="translate(948, 222)" opacity="0.12" stroke="#60a5fa" stroke-width="2.5" fill="none">
+            <circle cx="0" cy="0" r="28"/>
+            <circle cx="0" cy="0" r="10"/>
+            <path d="M-6,-38 H6 L8,-28 H-8 Z M-6,38 H6 L8,28 H-8 Z M-38,-6 V6 L-28,8 V-8 Z M38,-6 V6 L28,8 V-8 Z"/>
+            <path transform="rotate(45)" d="M-6,-38 H6 L8,-28 H-8 Z M-6,38 H6 L8,28 H-8 Z M-38,-6 V6 L-28,8 V-8 Z M38,-6 V6 L28,8 V-8 Z"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="slide-inner">
+        <span class="tag">Под капотом</span>
+        <h2>Двойной движок: 60 FPS превью + GPU Path Tracing</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. Быстрое WebGL-превью (60 FPS)</h3>
+            <ul>
+              <li><b>Three.js r161</b> (WebGL2) + <b>ACESFilmicToneMapping</b> для киношной тональной кривой без выбитых светов.</li>
+              <li>Мягкие теневые карты <b>PCFSoftShadowMap</b> и PBR-материалы (Roughness, Metalness, Clearcoat, Transmission).</li>
+              <li>Мгновенная реакция при движении приборов и камеры даже на телефоне.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>2. Трассировка лучей (Path Tracing)</h3>
+            <ul>
+              <li><b>three-gpu-pathtracer</b> + <b>three-mesh-bvh</b> (ускорение лучей на GPU).</li>
+              <li><b>4 отскока луча (bounces)</b>, до 100 сэмплов, настоящие площадные источники (<b>RectAreaLight</b>).</li>
+              <li>Честные полутени от размера софтбокса, реальные блики (catchlights) в глазах и на кузове авто, честный отскок от «Пены».</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 7: Для чего подойдёт -->
+    <section class="slide">
+      <div class="slide-bg-layer" aria-hidden="true">
+        <div class="pixel-bg-grid"></div>
+        <div class="loupe-mover">
+          <svg viewBox="0 0 160 160" width="170" height="170">
+            <defs>
+              <clipPath id="lensClip"><circle cx="66" cy="66" r="46"/></clipPath>
+            </defs>
+            <g clip-path="url(#lensClip)">
+              <rect x="20" y="20" width="92" height="92" fill="#111827"/>
+              <!-- Увеличенные пиксели внутри линзы -->
+              <rect x="22" y="22" width="22" height="22" fill="#3b82f6" fill-opacity="0.35"/>
+              <rect x="46" y="22" width="22" height="22" fill="#60a5fa" fill-opacity="0.22"/>
+              <rect x="70" y="22" width="22" height="22" fill="#ef4444" fill-opacity="0.25"/>
+              <rect x="22" y="46" width="22" height="22" fill="#93c5fd" fill-opacity="0.2"/>
+              <rect x="46" y="46" width="22" height="22" fill="#3b82f6" fill-opacity="0.5"/>
+              <rect x="70" y="46" width="22" height="22" fill="#ffffff" fill-opacity="0.28"/>
+              <rect x="22" y="70" width="22" height="22" fill="#ef4444" fill-opacity="0.3"/>
+              <rect x="46" y="70" width="22" height="22" fill="#60a5fa" fill-opacity="0.3"/>
+              <rect x="70" y="70" width="22" height="22" fill="#3b82f6" fill-opacity="0.2"/>
+            </g>
+            <circle cx="66" cy="66" r="46" fill="none" stroke="#9ca3af" stroke-width="5"/>
+            <line x1="99" y1="99" x2="144" y2="144" stroke="#9ca3af" stroke-width="9" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="slide-inner">
+        <span class="tag" style="margin-bottom:20px;">Применение</span>
+        <div style="max-width:780px;width:100%;">
+          <div class="card" style="border-color:rgba(16,185,129,0.35);background:rgba(16,185,129,0.06);">
+            <h3 class="badge-ok">✓ Для чего подойдёт</h3>
+            <ul>
+              <li><b>Световая схема:</b> расстановка приборов и модификаторов на 2D/3D-сцене, проверка углов падения, теней и бликов.</li>
+              <li><b>Раскадровка и аниматик:</b> подбор крупности, фокусного расстояния, глубины резкости и 20 движений камеры перед съёмкой.</li>
+              <li><b>Промпт для нейросетей:</b> автоматическая генерация готового текстового описания света, оптики и композиции.</li>
+              <li><b>Работа из браузера:</b> мгновенный запуск по ссылке на телефоне, Mac или ПК без установки тяжёлого софта.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 9: Спасибо. + летящие сердечки -->
+    <section class="slide">
+      <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+      <div class="slide-inner" style="text-align:center;">
+        <h1 style="font-size:clamp(48px, 8vw, 92px); margin-bottom:16px;">Спасибо.</h1>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="controls-spacer"></div>
+    <div class="center-pager">
+      <div class="dots" id="dots"></div>
+    </div>
+    <a class="btn" href="./VideoStudio3.html" style="text-decoration:none;">Открыть студию ↗</a>
+  </footer>
+  <div class="progress-bar" id="progress"></div>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const dotsWrap = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const sidePrev = document.getElementById('sidePrev');
+  const sideNext = document.getElementById('sideNext');
+  let idx = 0;
+
+  // Переключение скриншотов на 1 слайде
+  const heroShot = document.getElementById('heroShot');
+  document.getElementById('shotTabs').addEventListener('click', e => {
+    const btn = e.target.closest('[data-src]');
+    if (!btn) return;
+    heroShot.src = btn.dataset.src;
+    document.querySelectorAll('.shot-tab').forEach(b => b.classList.toggle('on', b === btn));
+  });
+
+  // Точки навигации
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => go(i);
+    dotsWrap.appendChild(d);
+  });
+  const dots = [...dotsWrap.children];
+
+  // Таймер 60 секунд на 2-м слайде с автопереходом
+  let timerId = null;
+  let secLeft = 60;
+  const clockArc = document.getElementById('clockArc');
+  const clockHand = document.getElementById('clockHand');
+  const clockText = document.getElementById('clockText');
+  const CIRC = 125.66;
+
+  function renderClock() {
+    const mm = String(Math.floor(secLeft / 60)).padStart(2, '0');
+    const ss = String(secLeft % 60).padStart(2, '0');
+    clockText.textContent = `${mm}:${ss}`;
+    const frac = (60 - secLeft) / 60;
+    clockArc.style.strokeDashoffset = (-CIRC * frac).toFixed(2);
+    clockHand.setAttribute('transform', `rotate(${frac * 360} 24 24)`);
+  }
+
+  function stopSlide2Timer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
+
+  function startSlide2Timer() {
+    stopSlide2Timer();
+    secLeft = 60;
+    renderClock();
+    timerId = setInterval(() => {
+      secLeft -= 1;
+      renderClock();
+      if (secLeft <= 0) {
+        stopSlide2Timer();
+        if (idx === 3) go(4);
+      }
+    }, 333);
+  }
+
+  // 13 приборов и модификаторов (Слайд 4)
+  const FIXTURES = [
+    ['Софтбокс', 'Мягкий рассеянный свет · 0.8×1.0 м', '<rect x="4" y="4" width="16" height="16" rx="2"/>'],
+    ['Октобокс', 'Объёмный портретный свет · 1.2×1.2 м', '<polygon points="12 3 19 6 21 12 19 18 12 21 5 18 3 12 5 6"/>'],
+    ['Стрипбокс', 'Узкий длинный блик · 0.4×1.6 м', '<rect x="8" y="3" width="8" height="18" rx="1.5"/>'],
+    ['Тарелка', 'Контрастный бьюти-свет · Ø 0.55 м', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'],
+    ['Френель', 'Жёсткий киношный луч · Ø 0.35 м', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5"/>'],
+    ['LED-панель', 'Компактный постоянный свет · 0.6×0.4 м', '<rect x="3" y="6" width="18" height="12" rx="1.5"/>'],
+    ['Mini LED', 'Мини-источник для акцентов · 0.14×0.09 м', '<rect x="5" y="7" width="14" height="10" rx="1.5"/><line x1="9" y1="7" x2="9" y2="17"/><line x1="15" y1="7" x2="15" y2="17"/>'],
+    ['Фонарик (Спот)', 'Узкий сфокусированный пучок (Snoot) · Ø 0.08 м', '<polygon points="4 9 13 9 20 5 20 19 13 15 4 15"/>'],
+    ['Кольцевой', 'Бестеневой свет и кольцевой блик в глазах · Ø 0.48 м', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>'],
+    ['Потолочная', 'Большая верхняя панель для авто и интерьера · 2.2×1.4 м', '<rect x="3" y="5" width="18" height="14" rx="2" stroke-dasharray="3 2"/>'],
+    ['Астера', 'Вертикальная неоновая LED-трубка · 1.0 м', '<line x1="12" y1="3" x2="12" y2="21" stroke-width="2.4"/>'],
+    ['Пена', 'Белый пассивный отражатель (bounce) · 1.0×2.0 м', '<rect x="7" y="3" width="10" height="18" rx="1"/>'],
+    ['Флаг', 'Чёрный поглотитель света (negative fill) · 0.8×1.8 м', '<rect x="6" y="4" width="12" height="16" rx="1" fill="currentColor" fill-opacity="0.35"/>']
+  ];
+  const fixturesRow = document.getElementById('fixturesRow');
+  const fixtureInfo = document.getElementById('fixtureInfo');
+  FIXTURES.forEach(([name, desc, svgBody]) => {
+    const tile = document.createElement('div');
+    tile.className = 'fixture-tile';
+    tile.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${svgBody}</svg><span class="fixture-caption">${name}</span>`;
+    const show = () => {
+      document.querySelectorAll('.fixture-tile').forEach(t => t.classList.remove('active'));
+      tile.classList.add('active');
+      fixtureInfo.innerHTML = `<span><b>${name}</b> — ${desc}</span>`;
+    };
+    tile.addEventListener('mouseenter', show);
+    tile.addEventListener('click', show);
+    fixturesRow.appendChild(tile);
+  });
+
+  // Интерактивная анимация движения камеры и крупности (Слайд 5)
+  const camDemoRange = document.getElementById('camDemoRange');
+  const camDemoAuto = document.getElementById('camDemoAuto');
+  const simCamIcon = document.getElementById('simCamIcon');
+  const simFov = document.getElementById('simFov');
+  const simSubjectGroup = document.getElementById('simSubjectGroup');
+  const simFramingLabel = document.getElementById('simFramingLabel');
+  let camAutoOn = true;
+  let camAnimPhase = 0;
+
+  function applyCamDemo(val) {
+    const t = val / 100; // 0 = далеко, 1 = близко
+    const camY = 172 - t * 88; // от 172 до 84
+    simCamIcon.setAttribute('transform', `translate(130, ${camY.toFixed(1)})`);
+    const spread = 14 + (1 - t) * 34;
+    simFov.setAttribute('points', `130,${camY.toFixed(1)} ${(130 - spread).toFixed(1)},52 ${(130 + spread).toFixed(1)},52`);
+
+    const scale = 0.65 + t * 1.45;
+    const subY = 92 + t * 34;
+    simSubjectGroup.setAttribute('transform', `translate(120, ${subY.toFixed(1)}) scale(${scale.toFixed(2)})`);
+
+    const dist = (5.4 - t * 3.7).toFixed(1);
+    let shot = 'Общий план';
+    if (t > 0.72) shot = 'Крупный план';
+    else if (t > 0.42) shot = 'Портрет';
+    else if (t > 0.2) shot = 'По пояс';
+    simFramingLabel.textContent = `${shot} · ${dist} м`;
+  }
+
+  camDemoRange.addEventListener('input', () => {
+    camAutoOn = false;
+    camDemoAuto.classList.remove('primary');
+    applyCamDemo(+camDemoRange.value);
+  });
+  camDemoAuto.onclick = () => {
+    camAutoOn = !camAutoOn;
+    camDemoAuto.classList.toggle('primary', camAutoOn);
+  };
+  camDemoAuto.classList.add('primary');
+
+  function stepCamDemo() {
+    if (camAutoOn && idx === 2) {
+      camAnimPhase += 0.025;
+      const v = 50 + Math.sin(camAnimPhase) * 45;
+      camDemoRange.value = Math.round(v);
+      applyCamDemo(v);
+    }
+    requestAnimationFrame(stepCamDemo);
+  }
+  applyCamDemo(55);
+  stepCamDemo();
+
+  // Интерактивная 3D-сфера (Слайд 5)
+  (function initSphereGizmo() {
+    const cv = document.getElementById('sphereCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    let rx = 0.45, ry = -0.6;
+    let dragging = false, lx = 0, ly = 0;
+
+    cv.addEventListener('pointerdown', e => {
+      dragging = true; lx = e.clientX; ly = e.clientY;
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      ry += (e.clientX - lx) * 0.012;
+      rx += (e.clientY - ly) * 0.012;
+      lx = e.clientX; ly = e.clientY;
+    });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+
+    function proj(x, y, z) {
+      // Y-rot then X-rot
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+      const f = 320 / (4.2 + z2);
+      return [cv.width / 2 + x1 * f, cv.height / 2 + y2 * f, z2];
+    }
+
+    function drawRing(axis, color) {
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        let x = 0, y = 0, z = 0;
+        if (axis === 'x') { y = Math.cos(a); z = Math.sin(a); }
+        else if (axis === 'y') { x = Math.cos(a); z = Math.sin(a); }
+        else { x = Math.cos(a); y = Math.sin(a); }
+        const [px, py] = proj(x, y, z);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+    }
+
+    function drawAxis(dx, dy, dz, color) {
+      const [x0, y0] = proj(0, 0, 0);
+      const [x1, y1] = proj(dx, dy, dz);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x1, y1, 4, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+    }
+
+    function render() {
+      if (!dragging && idx === 4) ry += 0.004;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+
+      // Полупрозрачная сфера
+      const [cx0, cy0] = proj(0, 0, 0);
+      const grad = ctx.createRadialGradient(cx0 - 22, cy0 - 22, 8, cx0, cy0, 90);
+      grad.addColorStop(0, 'rgba(96, 165, 250, 0.22)');
+      grad.addColorStop(1, 'rgba(59, 130, 246, 0.03)');
+      ctx.beginPath(); ctx.arc(cx0, cy0, 78, 0, Math.PI * 2);
+      ctx.fillStyle = grad; ctx.fill();
+
+      drawRing('x', 'rgba(239, 68, 68, 0.85)');
+      drawRing('y', 'rgba(34, 197, 94, 0.85)');
+      drawRing('z', 'rgba(59, 130, 246, 0.9)');
+
+      drawAxis(0.75, 0, 0, '#ef4444');
+      drawAxis(0, -0.75, 0, '#22c55e');
+      drawAxis(0, 0, 0.75, '#3b82f6');
+
+      // Центральный объект (кубик камеры)
+      const [bx, by] = proj(0, 0, 0);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
+
+      requestAnimationFrame(render);
+    }
+    render();
+  })();
+
+  // Летящие сердечки на последнем слайде
+  const heartsLayer = document.getElementById('heartsLayer');
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    const size = 18 + (i % 5) * 8;
+    h.style.left = `${(i * 5.7 + 3) % 94}%`;
+    h.style.animationDelay = `${-(i * 0.8)}s`;
+    h.style.animationDuration = `${7 + (i % 4) * 2}s`;
+    h.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${i % 2 ? '#ef4444' : '#60a5fa'}" opacity="0.75"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+    heartsLayer.appendChild(h);
+  }
+
+  // Поочерёдное появление карточек на слайде 4 каждые 2 секунды
+  let seqTimers = [];
+  const seqCards = [...document.querySelectorAll('#seqCardsWrap .seq-card')];
+  function stopSeqCards() {
+    seqTimers.forEach(clearTimeout);
+    seqTimers = [];
+  }
+  function startSeqCards() {
+    stopSeqCards();
+    seqCards.forEach(c => c.classList.remove('show'));
+    seqCards.forEach((c, i) => {
+      seqTimers.push(setTimeout(() => c.classList.add('show'), i * 2000));
+    });
+  }
+
+  const wrap = document.getElementById('slidesWrap');
+  function syncActiveSlide(n) {
+    if (n === idx && counter.textContent === `${n + 1} / ${slides.length}`) return;
+    idx = n;
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    counter.textContent = `${idx + 1} / ${slides.length}`;
+    progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    sidePrev.disabled = idx === 0;
+    sideNext.disabled = idx === slides.length - 1;
+    if (idx === 3) {
+      startSlide2Timer();
+      startSeqCards();
+    } else {
+      stopSlide2Timer();
+      stopSeqCards();
+    }
+  }
+
+  function go(n) {
+    const targetIdx = Math.max(0, Math.min(slides.length - 1, n));
+    wrap.scrollTo({ left: targetIdx * wrap.clientWidth, behavior: 'smooth' });
+    syncActiveSlide(targetIdx);
+  }
+
+  let scrollDebounce = null;
+  wrap.addEventListener('scroll', () => {
+    clearTimeout(scrollDebounce);
+    scrollDebounce = setTimeout(() => {
+      const w = wrap.clientWidth || 1;
+      const n = Math.max(0, Math.min(slides.length - 1, Math.round(wrap.scrollLeft / w)));
+      syncActiveSlide(n);
+    }, 80);
+  }, { passive: true });
+
+  sidePrev.onclick = () => go(idx - 1);
+  sideNext.onclick = () => go(idx + 1);
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(idx + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
+  });
+  addEventListener('resize', () => {
+    wrap.scrollTo({ left: idx * wrap.clientWidth, behavior: 'auto' });
+  });
+
+  syncActiveSlide(0);
+</script>
+</body>
+</html>
