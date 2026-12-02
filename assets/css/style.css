@@ -36,6 +36,21 @@ html, body {
   font-family: var(--font);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.app-container,
+.app-container * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.vp,
+.vp canvas {
+  touch-action: none;
 }
 
 button, input {
@@ -1210,6 +1225,14 @@ kbd {
   .mm {
     width: 170px;
     height: 196px;
+  }
+  .mm.expanded {
+    left: 10px !important;
+    bottom: 10px !important;
+    width: calc(100% - 20px) !important;
+    height: calc(100% - 20px) !important;
+    max-width: calc(100% - 20px) !important;
+    max-height: calc(100% - 20px) !important;
   }
   .mm svg#mmS {
     width: 100%;
