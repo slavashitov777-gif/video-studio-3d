@@ -189,7 +189,7 @@
             <div class="rh"><span>Крен / Горизонт (ось Z)</span><b id="vCamRotZ">0°</b></div>
             <input type="range" id="camRotZ" min="-180" max="180" step="1" value="0">
           </div>
-          <div style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; margin-top:8px; padding:7px 10px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);">
+          <div style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; padding:7px 10px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);">
             <span style="font-size:12px; color:var(--text);">Штатив камеры</span>
             <button class="tog on" id="btnCamTripod" type="button" title="Убрать штатив для свободного перемещения камеры">
               <span class="knob"></span>
@@ -5846,20 +5846,26 @@ function computeAimPoint(origin, dir) {
 }
 let camAimPoint = target.clone();
 let camAimOffset = null;
+let camAimRoll = 0;
 
 const btnCamAim = $('btnCamAim');
 function setCamAimLock(val) {
   camAimLock = !!val;
+  if (!camAimLock) camAimRoll = 0;
   if (btnCamAim) btnCamAim.classList.toggle('on', camAimLock);
 }
 if (btnCamAim) {
   btnCamAim.onclick = () => {
     setCamAimLock(!camAimLock);
     if (camAimLock) {
+      camRig.updateMatrixWorld(true);
+      photoCam.updateMatrixWorld(true);
       const dir = new THREE.Vector3();
       photoCam.getWorldDirection(dir);
       camAimPoint = computeAimPoint(photoCam.position, dir);
       camAimOffset = camAimPoint.clone().sub(getActiveSubjPos());
+      camAimRoll = new THREE.Euler().setFromQuaternion(camHead.quaternion, 'YXZ').z;
+      invalidateAnimBase();
       syncCam(true);
       drawMap();
       dirty();
@@ -5881,6 +5887,7 @@ function syncCam(keepAim = camAimLock) {
     camRig.rotation.set(0, Math.atan2(dx, dz), 0);
     camRig.updateMatrixWorld(true);
     head.lookAt(aimTgt);
+    if (Math.abs(camAimRoll) > 1e-4) head.rotateZ(camAimRoll);
   }
 
   const tripod = camRig.getObjectByName('camTripod');
@@ -5915,12 +5922,12 @@ function syncCam(keepAim = camAimLock) {
   }
 
   photoCam.position.set(camRig.position.x, h, camRig.position.z);
-  if (keepAim) {
-    photoCam.lookAt(camAimPoint || target);
-  } else if (head) {
+  if (head) {
     const wq = head.getWorldQuaternion(new THREE.Quaternion());
     const rot180 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
     photoCam.quaternion.copy(wq).multiply(rot180);
+  } else if (keepAim) {
+    photoCam.lookAt(camAimPoint || target);
   }
 
   const f = photoCam._exactFoc || +($('foc') ? $('foc').value : 85);
@@ -6369,14 +6376,15 @@ function captureAnimBase() {
     camRig.updateMatrixWorld(true);
     camHead.getWorldQuaternion(animBaseWorldQuat);
 
-    // Сохраняем смещение направления камеры относительно взгляда на target
+    // Сохраняем смещение направления камеры относительно взгляда на текущую точку слежения
+    const aimTgt = camAimPoint || target;
     const tmpRigRotY = camRig.rotation.y;
     const tmpHeadQuat = camHead.quaternion.clone();
-    const dx = target.x - camRig.position.x;
-    const dz = target.z - camRig.position.z;
+    const dx = aimTgt.x - camRig.position.x;
+    const dz = aimTgt.z - camRig.position.z;
     camRig.rotation.set(0, Math.atan2(dx, dz), 0);
     camRig.updateMatrixWorld(true);
-    camHead.lookAt(target);
+    camHead.lookAt(aimTgt);
     const lookWorldQ = camHead.getWorldQuaternion(new THREE.Quaternion());
     animAimOffset.copy(lookWorldQ).invert().multiply(animBaseWorldQuat);
     camRig.rotation.y = tmpRigRotY;
@@ -6562,8 +6570,9 @@ function applyAnimaticAt(u) {
   const curDist = Math.hypot(camRig.position.x - target.x, camRig.position.z - target.z);
   if (cd) { cd.value = Math.max(1.0, Math.min(20.0, curDist)).toFixed(2); $('vCamD').textContent = curDist.toFixed(2) + ' м'; updateSliderProgress(cd); }
 
-  syncCam(keepAim);
-  if (keepAim) {
+  const doKeepAim = keepAim && t > 1e-6;
+  syncCam(doKeepAim);
+  if (doKeepAim) {
     camHead.quaternion.multiply(animAimOffset);
     syncCam(false);
   }
@@ -6573,8 +6582,11 @@ function applyAnimaticAt(u) {
 
 function startAnimatic() {
   if (!animKey) return;
+  if (animProgress <= 0.001 || animProgress >= 0.999) {
+    animProgress = 0;
+    animHasBase = false;
+  }
   captureAnimBase();
-  if (animProgress >= 0.999) animProgress = 0;
   animStartTime = performance.now() - animProgress * animDur * 1000;
   animPlaying = true;
   const bp = $('btnAnimPlay');
