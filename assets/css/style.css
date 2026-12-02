@@ -1165,6 +1165,19 @@ kbd {
 
 /* Responsive */
 @media (max-width: 900px) {
+  html, body {
+    height: auto !important;
+    min-height: 100%;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .app-container {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100vh;
+    overflow: visible !important;
+  }
   .app-header {
     height: auto;
     padding: 8px 12px;
@@ -1181,7 +1194,9 @@ kbd {
   }
   .studio-body {
     grid-template-columns: minmax(0, 1fr);
+    flex: none;
     height: auto;
+    overflow: visible;
     padding: 8px;
   }
   .vp {
@@ -1189,6 +1204,8 @@ kbd {
   }
   .side {
     overflow: visible;
+    height: auto;
+    padding-bottom: 28px;
   }
   .mm {
     width: 170px;
