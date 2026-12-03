@@ -2072,6 +2072,167 @@ input[type=range].temp {
   color: rgba(255, 255, 255, 0.85);
 }
 
+.props {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item .solo {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.item .solo.on {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #0b0c10;
+}
+
+.take-card {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  align-items: center;
+}
+
+.take-thumb {
+  width: 68px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #0b0c10;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.win-resizer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  z-index: 20;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.win-resizer::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.win-resizer-l {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nesw-resize;
+  z-index: 20;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.win-resizer-l::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  border-left: 2px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.ins-bar, .mm-h {
+  cursor: grab;
+  touch-action: none;
+}
+
+.ins-bar:active, .mm-h:active {
+  cursor: grabbing;
+}
+
+.take-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.take-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.take-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.take-actions .chip {
+  height: 21px;
+  padding: 0 7px;
+  font-size: 10px;
+}
+
+.ins-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  display: none;
+}
+
+.ins-grid-overlay.on {
+  display: block;
+}
+
+.ins-grid-overlay::before,
+.ins-grid-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.ins-grid-overlay svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
 /* === v11 Compact Camera Lock Inline === */
 .h-title-wrap {
   display: inline-flex;
@@ -2157,9 +2318,9 @@ input[type=range].temp {
 .dl-menu {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
-  width: 100%;
-  min-width: 100%;
+  right: 0;
+  width: max-content;
+  min-width: 162px;
   padding: 6px;
   background: rgba(20, 22, 29, 0.97);
   backdrop-filter: blur(14px);
